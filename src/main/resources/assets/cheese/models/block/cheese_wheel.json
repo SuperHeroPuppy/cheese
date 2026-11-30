@@ -1,0 +1,9 @@
+{
+  "parent": "cheese:custom/cheese_wheel_wax_4",
+  "textures": {
+    "all": "cheese:block/cheese_wheel_wax",
+    "particle": "cheese:block/cheese_wheel_wax",
+    "2": "cheese:block/cheese_wheel_wax"
+  },
+  "render_type": "cutout"
+}

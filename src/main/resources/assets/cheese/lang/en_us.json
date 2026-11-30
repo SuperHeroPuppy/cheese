@@ -1,0 +1,11 @@
+{
+  "item.cheese.cheese": "Cheese",
+  "item.cheese.cheese_waxed": "Waxed Cheese",
+  "item.cheese.cheese_triangle": "Cheese Triangle",
+  "item.cheese.cheese_cutter": "Cheese Cutter",
+  "item.cheese.cheese_wheel": "Cheese Wheel",
+  "item.cheese.keg_barrel": "Keg Barrel",
+  "block.cheese.cheese_wheel": "Cheese Wheel",
+  "block.cheese.keg_barrel": "Keg Barrel",
+  "container.cheese.keg_barrel": "Keg Barrel"
+}

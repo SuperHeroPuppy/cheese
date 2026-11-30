@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north,slice=1": { "model": "cheese:block/cheese_wheel_0" },
+    "facing=north,slice=2": { "model": "cheese:block/cheese_wheel_1" },
+    "facing=north,slice=3": { "model": "cheese:block/cheese_wheel_2" },
+    "facing=north,slice=4": { "model": "cheese:block/cheese_wheel_3" },
+    "facing=east,slice=1": { "model": "cheese:block/cheese_wheel_0", "y": 90 },
+    "facing=east,slice=2": { "model": "cheese:block/cheese_wheel_1", "y": 90 },
+    "facing=east,slice=3": { "model": "cheese:block/cheese_wheel_2", "y": 90 },
+    "facing=east,slice=4": { "model": "cheese:block/cheese_wheel_3", "y": 90 },
+    "facing=south,slice=1": { "model": "cheese:block/cheese_wheel_0", "y": 180 },
+    "facing=south,slice=2": { "model": "cheese:block/cheese_wheel_1", "y": 180 },
+    "facing=south,slice=3": { "model": "cheese:block/cheese_wheel_2", "y": 180 },
+    "facing=south,slice=4": { "model": "cheese:block/cheese_wheel_3", "y": 180 },
+    "facing=west,slice=1": { "model": "cheese:block/cheese_wheel_0", "y": 270 },
+    "facing=west,slice=2": { "model": "cheese:block/cheese_wheel_1", "y": 270 },
+    "facing=west,slice=3": { "model": "cheese:block/cheese_wheel_2", "y": 270 },
+    "facing=west,slice=4": { "model": "cheese:block/cheese_wheel_3", "y": 270 }
+  }
+}

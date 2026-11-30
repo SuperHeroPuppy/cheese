@@ -1,0 +1,9 @@
+{
+  "parent": "cheese:custom/keg_barrel_campfire",
+  "textures": {
+    "all": "cheese:block/keg_barrel",
+    "particle": "minecraft:block/barrel_side",
+    "0": "cheese:block/keg_barrel"
+  },
+  "render_type": "cutout"
+}

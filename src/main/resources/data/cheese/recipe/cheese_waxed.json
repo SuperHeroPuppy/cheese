@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "cheese:cheese",
+    "minecraft:honeycomb"
+  ],
+  "result": {
+    "id": "cheese:cheese_waxed"
+  },
+  "category": "misc"
+}
