@@ -1,0 +1,10 @@
+/.asset-archive/
+/.staging/
+/1.20.1/
+/1.21.8/
+.gradle/
+build/
+run/
+out/
+.idea/
+*.iml
