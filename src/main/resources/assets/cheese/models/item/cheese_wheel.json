@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "cheese:item/cheese_wheel"
+  },
+  "render_type": "translucent"
+}

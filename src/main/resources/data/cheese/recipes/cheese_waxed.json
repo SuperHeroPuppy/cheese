@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [{ "item": "cheese:cheese" }, { "item": "minecraft:honeycomb" }],
+  "result": { "item": "cheese:cheese_waxed" }
+}

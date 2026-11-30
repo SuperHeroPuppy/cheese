@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["aaa", "aba", "c c"],
+  "key": {
+    "a": { "item": "minecraft:iron_nugget" },
+    "b": { "item": "minecraft:barrel" },
+    "c": { "item": "minecraft:iron_ingot" }
+  },
+  "result": { "item": "cheese:keg_barrel" }
+}

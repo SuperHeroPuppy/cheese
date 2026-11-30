@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [{ "type": "minecraft:item", "name": "cheese:cheese_wheel" }],
+      "conditions": [{ "condition": "minecraft:block_state_property", "block": "cheese:cheese_wheel", "properties": { "slice": "4" } }]
+    },
+    {
+      "rolls": 1,
+      "entries": [{ "type": "minecraft:item", "name": "cheese:cheese_waxed", "functions": [{ "function": "minecraft:set_count", "count": 3 }] }],
+      "conditions": [{ "condition": "minecraft:block_state_property", "block": "cheese:cheese_wheel", "properties": { "slice": "3" } }]
+    },
+    {
+      "rolls": 1,
+      "entries": [{ "type": "minecraft:item", "name": "cheese:cheese_waxed", "functions": [{ "function": "minecraft:set_count", "count": 2 }] }],
+      "conditions": [{ "condition": "minecraft:block_state_property", "block": "cheese:cheese_wheel", "properties": { "slice": "2" } }]
+    },
+    {
+      "rolls": 1,
+      "entries": [{ "type": "minecraft:item", "name": "cheese:cheese_waxed" }],
+      "conditions": [{ "condition": "minecraft:block_state_property", "block": "cheese:cheese_wheel", "properties": { "slice": "1" } }]
+    }
+  ]
+}

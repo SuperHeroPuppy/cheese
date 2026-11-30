@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,campfire=false": {
+      "model": "cheese:block/keg_barrel_0"
+    },
+    "facing=north,campfire=true": {
+      "model": "cheese:block/keg_barrel_1"
+    },
+    "facing=east,campfire=false": {
+      "model": "cheese:block/keg_barrel_0",
+      "y": 90
+    },
+    "facing=east,campfire=true": {
+      "model": "cheese:block/keg_barrel_1",
+      "y": 90
+    },
+    "facing=south,campfire=false": {
+      "model": "cheese:block/keg_barrel_0",
+      "y": 180
+    },
+    "facing=south,campfire=true": {
+      "model": "cheese:block/keg_barrel_1",
+      "y": 180
+    },
+    "facing=west,campfire=false": {
+      "model": "cheese:block/keg_barrel_0",
+      "y": 270
+    },
+    "facing=west,campfire=true": {
+      "model": "cheese:block/keg_barrel_1",
+      "y": 270
+    }
+  }
+}
