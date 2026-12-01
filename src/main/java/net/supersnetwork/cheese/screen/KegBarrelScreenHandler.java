@@ -5,31 +5,31 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.screen.ArrayPropertyDelegate;
 import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.supersnetwork.cheese.CheeseMod;
+import net.supersnetwork.cheese.keg.KegHeatTypes;
 
 public class KegBarrelScreenHandler extends ScreenHandler {
     private final Inventory inventory;
     private final PropertyDelegate properties;
 
     public KegBarrelScreenHandler(int syncId, PlayerInventory playerInventory) {
-        this(syncId, playerInventory, new SimpleInventory(3), new ArrayPropertyDelegate(4));
+        this(syncId, playerInventory, new SimpleInventory(3), new ArrayPropertyDelegate(5));
     }
 
     public KegBarrelScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory, PropertyDelegate properties) {
         super(CheeseMod.KEG_BARREL_SCREEN, syncId);
         checkSize(inventory, 3);
-        checkDataCount(properties, 4);
+        checkDataCount(properties, 5);
         this.inventory = inventory;
         this.properties = properties;
         inventory.onOpen(playerInventory.player);
 
         addSlot(new Slot(inventory, 0, 49, 26) {
-            @Override public boolean canInsert(ItemStack stack) { return stack.isOf(Items.MILK_BUCKET); }
+            @Override public boolean canInsert(ItemStack stack) { return true; }
         });
         addSlot(new Slot(inventory, 1, 109, 26) {
             @Override public boolean canInsert(ItemStack stack) { return false; }
@@ -49,10 +49,9 @@ public class KegBarrelScreenHandler extends ScreenHandler {
         addProperties(properties);
     }
 
-    public int progress() { return properties.get(0); }
-    public int maxProgress() { return properties.get(1); }
-    public boolean heated() { return properties.get(2) != 0; }
-    public boolean soul() { return properties.get(3) != 0; }
+    public int progress() { return (properties.get(0) & 0xffff) | ((properties.get(1) & 0xffff) << 16); }
+    public int maxProgress() { return (properties.get(2) & 0xffff) | ((properties.get(3) & 0xffff) << 16); }
+    public KegHeatTypes.HeatType heatType() { return KegHeatTypes.fromIndex(properties.get(4)); }
 
     @Override
     public boolean canUse(PlayerEntity player) {
@@ -67,7 +66,7 @@ public class KegBarrelScreenHandler extends ScreenHandler {
         ItemStack copy = original.copy();
         if (slotIndex < 3) {
             if (!insertItem(original, 3, 39, true)) return ItemStack.EMPTY;
-        } else if (original.isOf(Items.MILK_BUCKET)) {
+        } else if (inventory.isValid(0, original)) {
             if (!insertItem(original, 0, 1, false)) return ItemStack.EMPTY;
         } else if (slotIndex < 30) {
             if (!insertItem(original, 30, 39, false)) return ItemStack.EMPTY;

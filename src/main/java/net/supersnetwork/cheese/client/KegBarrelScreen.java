@@ -6,14 +6,21 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.supersnetwork.cheese.CheeseMod;
+import net.supersnetwork.cheese.keg.KegHeatTypes;
 import net.supersnetwork.cheese.screen.KegBarrelScreenHandler;
 
 public class KegBarrelScreen extends HandledScreen<KegBarrelScreenHandler> {
     private static final Identifier BACKGROUND = CheeseMod.id("textures/screens/keg_barrel_gui.png");
     private static final Identifier BUCKET = CheeseMod.id("textures/screens/bucket_placeholder.png");
     private static final Identifier ARROW = CheeseMod.id("textures/screens/arrow_placeholder.png");
-    private static final Identifier CLOCK = CheeseMod.id("textures/screens/clock_placeholder.png");
-    private static final Identifier HEAT = CheeseMod.id("textures/screens/heated_placeholder.png");
+    private static final Identifier[] CLOCK = new Identifier[65];
+    private static final Identifier NO_HEAT = CheeseMod.id("textures/screens/heated_placeholder.png");
+
+    static {
+        for (int frame = 0; frame < CLOCK.length; frame++) {
+            CLOCK[frame] = CheeseMod.id("textures/screens/clock/clock_" + frame + ".png");
+        }
+    }
 
     public KegBarrelScreen(KegBarrelScreenHandler handler, PlayerInventory inventory, Text title) {
         super(handler, inventory, title);
@@ -34,18 +41,16 @@ public class KegBarrelScreen extends HandledScreen<KegBarrelScreenHandler> {
         if (!handler.getSlot(0).hasStack()) {
             context.drawTexture(BUCKET, x + 49, y + 26, 0, 0, 16, 16, 16, 16);
         }
-        // Frame 0 is an unused blank face. Frame 1 is the idle face; frames 2-9
-        // divide an active cycle into eight equal time intervals.
         int progress = handler.progress();
         int maxProgress = handler.maxProgress();
         int stage = progress > 0 && maxProgress > 0
-                ? 2 + Math.min(7, (progress - 1) * 8 / maxProgress)
-                : 1;
-        context.drawTexture(CLOCK, x + 74, y + 43, 0, stage * 23, 23, 23, 23, 230);
+                ? 1 + (int) Math.min(63, ((long) progress - 1) * 64 / maxProgress)
+                : 0;
+        context.drawTexture(CLOCK[stage], x + 74, y + 43, 0, 0, 23, 23, 23, 23);
         context.drawTexture(ARROW, x + 75, y + 26, 0, 0, 22, 15, 22, 15);
-        // The sprite is ordered: unheated, normal heat, soul heat.
-        int heatFrame = handler.heated() ? (handler.soul() ? 2 : 1) : 0;
-        context.drawTexture(HEAT, x + 49, y + 47, 0, heatFrame * 14, 16, 14, 16, 42);
+        KegHeatTypes.HeatType heat = handler.heatType();
+        context.drawTexture(heat == null ? NO_HEAT : heat.texture(), x + 49, y + 47,
+                0, 0, 16, 14, 16, 14);
     }
 
     @Override
