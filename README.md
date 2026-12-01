@@ -5,8 +5,8 @@ This is a fresh Fabric implementation of Cheese! using the original textures, mo
 ## Play
 
 - Craft a **Keg Barrel** with a vanilla barrel, iron nuggets, and iron ingots. Place it above a lit campfire or another heat source in the `cheese:keg_heat_source` block tag. A campfire lowers the barrel model over its flames.
-- Put a **milk bucket** in the left keg slot. The default recipe takes 18,000 ticks (15 minutes at normal speed), then places an **empty bucket** in the top right slot and **cheese** in the bottom right slot. Progress resets if heat is removed or an output slot is blocked. The clock has 64 progress frames and scales to each recipe's duration.
-- A soul heat source shows blue flames in the keg interface. It uses the same default recipe and processing time. Other mods and data packs can add keg recipes with their own required time; mods can register heat types with their own source blocks and icons. See [the extension guide](docs/keg-extension.md).
+- Put a **milk bucket** in the left keg slot. Normal heat takes 18,000 ticks (15 minutes at normal speed), then places an **empty bucket** in the top right slot and **cheese** in the bottom right slot. Progress resets if heat is removed or an output slot is blocked. The clock and filling arrow scale to each recipe's duration.
+- Soul heat shows blue flames in the keg interface and makes the default cheese in 9,000 ticks (7.5 minutes). Other mods and data packs can add heat-specific keg recipes with different times or outputs; mods can register heat types with their own source blocks and icons. See [the extension guide](docs/keg-extension.md).
 - Combine cheese with honeycomb for **waxed cheese**. Four waxed pieces make a placeable **cheese wheel**. Use the **cheese cutter** on a placed wheel to remove one waxed piece at a time. Breaking a partly cut wheel drops its remaining pieces.
 - The original cheese triangle and cutter crafting recipes are included.
 

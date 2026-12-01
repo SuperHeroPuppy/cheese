@@ -2,7 +2,7 @@
 
 ## Add a recipe
 
-Place a JSON file at `data/<your_namespace>/keg_recipes/<recipe_name>.json` in a mod or data pack. The `time` field is required and is measured in game ticks (20 ticks per second at normal speed). The built-in milk recipe takes `18000` ticks, or 15 minutes.
+Place a JSON file at `data/<your_namespace>/keg_recipes/<recipe_name>.json` in a mod or data pack. The `time` field is required and is measured in game ticks (20 ticks per second at normal speed). The built-in milk recipe takes `18000` ticks over normal heat, or 15 minutes.
 
 ```json
 {
@@ -16,7 +16,7 @@ Place a JSON file at `data/<your_namespace>/keg_recipes/<recipe_name>.json` in a
 
 `input` must contain exactly one of `item` or `tag`; `count` defaults to 1. To use a tag, write `"input": { "tag": "example:milk_buckets" }`. `result` is required. `container` is optional; it goes in the top output slot, while `result` goes in the bottom output slot. Output objects contain an `item` and an optional `count` (default 1). Counts and `time` must be positive whole numbers. This version supports item IDs and counts, without custom item components.
 
-`heat` is optional. Omit it to run over any registered heat source, as the built-in milk recipe does. Set it to a heat type ID to require that type. If several recipes match, a heat-specific recipe wins over a general recipe, an exact item wins over a tag, and recipe IDs break ties. Recipes reload with `/reload`. A blocked output slot or lost heat resets progress. The clock shows frame 0 while idle and divides each recipe's own duration across frames 1–64.
+`heat` is optional. Omit it to run over any registered heat source, as the general milk recipe does. Set it to a heat type ID to require that type. To change the time or output for a heat type, add another JSON file with the same input and that `heat` ID; set its own `time`, `result`, and optional `container`. Cheese! includes `milk_to_cheese_soul.json` with `"heat": "cheese:soul"` and `"time": 9000`, so soul heat finishes in 7.5 minutes. If several recipes match, a heat-specific recipe wins over a general recipe, an exact item wins over a tag, and recipe IDs break ties. Recipes reload with `/reload`. A blocked output slot or lost heat resets progress. The clock shows frame 0 while idle and divides each recipe's own duration across frames 1–64; the arrow fills over the same duration.
 
 ## Add a heat type
 
