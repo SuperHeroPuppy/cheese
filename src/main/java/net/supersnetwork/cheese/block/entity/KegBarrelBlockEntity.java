@@ -11,51 +11,52 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
-import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.supersnetwork.cheese.CheeseMod;
 import net.supersnetwork.cheese.block.KegBarrelBlock;
+import net.supersnetwork.cheese.keg.KegHeatTypes;
+import net.supersnetwork.cheese.keg.KegRecipe;
+import net.supersnetwork.cheese.keg.KegRecipes;
 import net.supersnetwork.cheese.screen.KegBarrelScreenHandler;
 import org.jetbrains.annotations.Nullable;
 
 public class KegBarrelBlockEntity extends BlockEntity implements SidedInventory, NamedScreenHandlerFactory {
-    // Fifteen real-time minutes at Minecraft's normal 20 ticks per second.
-    public static final int COOK_TIME = 15 * 60 * 20;
-    private static final TagKey<Block> HEAT_SOURCE = TagKey.of(RegistryKeys.BLOCK, CheeseMod.id("keg_heat_source"));
-    private static final TagKey<Block> SOUL_HEAT = TagKey.of(RegistryKeys.BLOCK, CheeseMod.id("keg_heat_soul"));
     private static final int[] INPUT_SLOT = {0};
     private static final int[] OUTPUT_SLOTS = {1, 2};
 
     private final DefaultedList<ItemStack> stacks = DefaultedList.ofSize(3, ItemStack.EMPTY);
     private int progress;
-    private boolean heated;
-    private boolean soul;
+    private int recipeTime;
+    private int heatIndex;
+    @Nullable private Identifier recipeId;
 
     private final PropertyDelegate properties = new PropertyDelegate() {
         @Override public int get(int index) {
             return switch (index) {
-                case 0 -> progress;
-                case 1 -> COOK_TIME;
-                case 2 -> heated ? 1 : 0;
-                case 3 -> soul ? 1 : 0;
+                case 0 -> progress & 0xffff;
+                case 1 -> progress >>> 16;
+                case 2 -> recipeTime & 0xffff;
+                case 3 -> recipeTime >>> 16;
+                case 4 -> heatIndex;
                 default -> 0;
             };
         }
         @Override public void set(int index, int value) {
-            if (index == 0) progress = value;
-            else if (index == 2) heated = value != 0;
-            else if (index == 3) soul = value != 0;
+            if (index == 0) progress = (progress & 0xffff0000) | (value & 0xffff);
+            else if (index == 1) progress = (progress & 0xffff) | ((value & 0xffff) << 16);
+            else if (index == 2) recipeTime = (recipeTime & 0xffff0000) | (value & 0xffff);
+            else if (index == 3) recipeTime = (recipeTime & 0xffff) | ((value & 0xffff) << 16);
+            else if (index == 4) heatIndex = value;
         }
-        @Override public int size() { return 4; }
+        @Override public int size() { return 5; }
     };
 
     public KegBarrelBlockEntity(BlockPos pos, BlockState state) {
@@ -65,46 +66,55 @@ public class KegBarrelBlockEntity extends BlockEntity implements SidedInventory,
     public static void tick(World world, BlockPos pos, BlockState state, KegBarrelBlockEntity keg) {
         if (world.isClient) return;
         BlockState below = world.getBlockState(pos.down());
-        boolean campfire = below.getBlock() instanceof CampfireBlock;
-        boolean lit = !campfire || below.get(Properties.LIT);
-        boolean heated = below.isIn(HEAT_SOURCE) && lit;
-        boolean soul = heated && below.isIn(SOUL_HEAT);
+        KegHeatTypes.HeatType heat = KegHeatTypes.find(below);
+        boolean lowered = below.getBlock() instanceof CampfireBlock || heat != null && heat.lowerKeg();
 
-        if (state.get(KegBarrelBlock.CAMPFIRE) != campfire) {
-            world.setBlockState(pos, state.with(KegBarrelBlock.CAMPFIRE, campfire), Block.NOTIFY_LISTENERS);
+        if (state.get(KegBarrelBlock.CAMPFIRE) != lowered) {
+            world.setBlockState(pos, state.with(KegBarrelBlock.CAMPFIRE, lowered), Block.NOTIFY_LISTENERS);
         }
-        if (keg.heated != heated || keg.soul != soul) {
-            keg.heated = heated;
-            keg.soul = soul;
+        int nextHeatIndex = KegHeatTypes.indexOf(heat);
+        if (keg.heatIndex != nextHeatIndex) {
+            keg.heatIndex = nextHeatIndex;
             keg.markDirty();
         }
 
         ItemStack input = keg.stacks.get(0);
-        boolean canCook = heated && input.isOf(Items.MILK_BUCKET)
-                && canAdd(keg.stacks.get(1), Items.BUCKET.getDefaultStack())
-                && canAdd(keg.stacks.get(2), CheeseMod.CHEESE.getDefaultStack());
-        if (!canCook) {
-            if (keg.progress != 0) {
-                keg.progress = 0;
-                keg.markDirty();
-            }
+        KegRecipe recipe = KegRecipes.find(input, heat);
+        if (recipe == null || !canAdd(keg.stacks.get(1), recipe.container())
+                || !canAdd(keg.stacks.get(2), recipe.result())) {
+            keg.resetRecipe();
             return;
         }
-        keg.progress++;
-        if (keg.progress >= COOK_TIME) {
-            input.decrement(1);
-            add(keg.stacks, 1, Items.BUCKET.getDefaultStack());
-            add(keg.stacks, 2, CheeseMod.CHEESE.getDefaultStack());
+        if (!recipe.id().equals(keg.recipeId) || recipe.time() != keg.recipeTime) {
             keg.progress = 0;
+            keg.recipeId = recipe.id();
+            keg.recipeTime = recipe.time();
+        }
+        keg.progress++;
+        if (keg.progress >= recipe.time()) {
+            input.decrement(recipe.inputCount());
+            add(keg.stacks, 1, recipe.container());
+            add(keg.stacks, 2, recipe.result());
+            keg.resetRecipe();
         }
         keg.markDirty();
     }
 
+    private void resetRecipe() {
+        if (progress == 0 && recipeTime == 0 && recipeId == null) return;
+        progress = 0;
+        recipeTime = 0;
+        recipeId = null;
+        markDirty();
+    }
+
     private static boolean canAdd(ItemStack slot, ItemStack output) {
-        return slot.isEmpty() || (ItemStack.areItemsAndComponentsEqual(slot, output) && slot.getCount() < slot.getMaxCount());
+        return output.isEmpty() || slot.isEmpty() || (ItemStack.areItemsAndComponentsEqual(slot, output)
+                && slot.getCount() + output.getCount() <= slot.getMaxCount());
     }
 
     private static void add(DefaultedList<ItemStack> stacks, int index, ItemStack output) {
+        if (output.isEmpty()) return;
         if (stacks.get(index).isEmpty()) stacks.set(index, output.copy());
         else stacks.get(index).increment(output.getCount());
     }
@@ -114,6 +124,12 @@ public class KegBarrelBlockEntity extends BlockEntity implements SidedInventory,
         super.readData(view);
         Inventories.readData(view, stacks);
         progress = view.getInt("Progress", 0);
+        recipeTime = view.getInt("RecipeTime", 0);
+        recipeId = Identifier.tryParse(view.getString("RecipeId", ""));
+        if (recipeId == null && progress > 0 && stacks.get(0).isOf(Items.MILK_BUCKET)) {
+            recipeId = CheeseMod.id("milk_to_cheese");
+            recipeTime = 18000;
+        }
     }
 
     @Override
@@ -121,6 +137,8 @@ public class KegBarrelBlockEntity extends BlockEntity implements SidedInventory,
         super.writeData(view);
         Inventories.writeData(view, stacks);
         view.putInt("Progress", progress);
+        view.putInt("RecipeTime", recipeTime);
+        if (recipeId != null) view.putString("RecipeId", recipeId.toString());
     }
 
     @Override public int size() { return stacks.size(); }
@@ -149,7 +167,7 @@ public class KegBarrelBlockEntity extends BlockEntity implements SidedInventory,
         return world != null && world.getBlockEntity(pos) == this && player.squaredDistanceTo(
                 pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64;
     }
-    @Override public boolean isValid(int slot, ItemStack stack) { return slot == 0 && stack.isOf(Items.MILK_BUCKET); }
+    @Override public boolean isValid(int slot, ItemStack stack) { return slot == 0; }
     @Override public int[] getAvailableSlots(Direction side) { return side == Direction.DOWN ? OUTPUT_SLOTS : INPUT_SLOT; }
     @Override public boolean canInsert(int slot, ItemStack stack, @Nullable Direction dir) { return isValid(slot, stack); }
     @Override public boolean canExtract(int slot, ItemStack stack, Direction dir) { return slot == 1 || slot == 2; }

@@ -2,6 +2,7 @@ package net.supersnetwork.cheese;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -16,6 +17,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.resource.ResourceType;
 import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.sound.BlockSoundGroup;
@@ -23,6 +25,8 @@ import net.minecraft.util.Identifier;
 import net.supersnetwork.cheese.block.CheeseWheelBlock;
 import net.supersnetwork.cheese.block.KegBarrelBlock;
 import net.supersnetwork.cheese.block.entity.KegBarrelBlockEntity;
+import net.supersnetwork.cheese.keg.KegHeatTypes;
+import net.supersnetwork.cheese.keg.KegRecipes;
 import net.supersnetwork.cheese.screen.KegBarrelScreenHandler;
 import java.util.function.Function;
 
@@ -68,6 +72,8 @@ public class CheeseMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        KegHeatTypes.initialize();
+        ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(new KegRecipes());
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.FOOD_AND_DRINK).register(entries -> {
             entries.add(CHEESE);
             entries.add(CHEESE_WAXED);
