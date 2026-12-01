@@ -49,9 +49,23 @@ public class KegBarrelScreen extends HandledScreen<KegBarrelScreenHandler> {
                 : 0;
         context.drawTexture(RenderPipelines.GUI_TEXTURED, CLOCK[stage], x + 74, y + 43, 0, 0, 23, 23, 23, 23);
         context.drawTexture(RenderPipelines.GUI_TEXTURED, ARROW, x + 75, y + 26, 0, 0, 22, 15, 22, 15);
+        drawProgressArrow(context, progress, maxProgress);
         KegHeatTypes.HeatType heat = handler.heatType();
         context.drawTexture(RenderPipelines.GUI_TEXTURED, heat == null ? NO_HEAT : heat.texture(),
                 x + 49, y + 47, 0, 0, 16, 14, 16, 14);
+    }
+
+    private void drawProgressArrow(DrawContext context, int progress, int maxProgress) {
+        if (progress <= 0 || maxProgress <= 0) return;
+        int width = (int) Math.min(22, ((long) progress * 22 + maxProgress - 1) / maxProgress);
+        // Match the opaque pixels of arrow_placeholder.png so the bright fill
+        // follows the arrowhead instead of drawing a rectangle over the GUI.
+        for (int row = 0; row < 15; row++) {
+            int left = row >= 6 && row <= 8 ? 0 : 14;
+            int right = Math.min(width, 22 - Math.abs(row - 7));
+            if (right > left) context.fill(x + 75 + left, y + 26 + row,
+                    x + 75 + right, y + 27 + row, 0xFFF5F5F5);
+        }
     }
 
     @Override
